@@ -1,27 +1,10 @@
-# Shared voting setup
+# Emergency FSL shared catalog setup
 
-The catalog now supports shared votes through Supabase. Each browser receives an anonymous sign-in, so no name or email is collected. A browser can vote for any number of ideas and remove any of its votes. The database prevents duplicate votes for the same idea and sends live updates to other open catalog pages.
+The site uses Supabase for shared entries, image storage, and live refresh.
 
-## One-time setup
+1. Keep the existing public Supabase project URL and anon/publishable key in `vote-config.js`. These values are safe to expose in a browser. Never put a `service_role` key or database password in the website.
+2. In Supabase **Authentication → Sign In / Providers**, enable **Anonymous Sign-Ins**.
+3. In **SQL Editor**, run [supabase/votes.sql](supabase/votes.sql). It creates the `fsl_items` table, the public image bucket, access rules, and realtime publication.
+4. Refresh the GitHub Pages site after the SQL finishes.
 
-1. Create a Supabase project.
-2. In **Authentication → Sign In / Providers**, enable **Anonymous Sign-Ins**.
-3. Open **SQL Editor**, paste and run the contents of [supabase/votes.sql](supabase/votes.sql).
-4. In **Project Settings → API**, copy the **Project URL** and the **anon / publishable key**. Put them in [vote-config.js](vote-config.js):
-
-   ```js
-   window.VOTE_CONFIG = {
-     url: "https://YOUR-PROJECT-REF.supabase.co",
-     anonKey: "YOUR-PUBLIC-ANON-OR-PUBLISHABLE-KEY"
-   };
-   ```
-
-5. Commit the updated `vote-config.js`. GitHub Pages will deploy it with the catalog.
-
-The URL and anon/publishable key are public browser values. Never put a `service_role` key or database password in the website.
-
-## Vote identity and privacy
-
-The anonymous account is stored in that browser. Votes remain associated with it on that browser, but clearing its site data or using another device creates a different identity. This lightweight setup does not verify a person's real-world identity, so it is suitable for informal preference polling, not a binding election. Supabase recommends CAPTCHA protection for public anonymous sign-in endpoints if abuse becomes a concern.
-
-Until the project URL and public key are configured, voting controls stay disabled and the page explains that setup is needed.
+Entries and images are shared through that Supabase project. Each browser has its own anonymous identity; entries are removable from the browser that added them. The schema leaves the old `votes` table in place and no longer uses it.
