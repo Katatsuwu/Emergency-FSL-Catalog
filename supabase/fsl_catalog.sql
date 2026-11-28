@@ -12,7 +12,7 @@ create table if not exists public.fsl_items (
   phrase text not null check (char_length(phrase) between 1 and 140),
   category text not null default 'Emergency'
     check (category in ('Emergency','Medical','Fire','Disaster','Rescue','Safety','Other')),
-  meaning text not null check (char_length(meaning) between 1 and 700),
+  meaning text check (char_length(meaning) between 1 and 700),
   context text,
   region text,
   image_url text not null,
@@ -25,6 +25,8 @@ create table if not exists public.fsl_items (
   created_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now()
 );
+
+alter table public.fsl_items alter column meaning drop not null;
 
 alter table public.fsl_items enable row level security;
 grant select, insert, delete on public.fsl_items to authenticated;
