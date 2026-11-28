@@ -1,22 +1,27 @@
-# Technoblade Idea Feasibility Catalog
+# Emergency FSL Shared Catalog
 
-A responsive, light-themed, single-page catalog for the ten proposals in **Project Proposal Suggestions.pdf**, plus PowerSignal, a separately supplied idea for an LTE gateway and power bank with app-assisted reception optimization.
-
-## Included
-
-- Searchable proposal list showing the source title, suggestor, and original description.
-- Detail view for each proposal with motivation, project overview, stakeholders, technology, risks, possible parts/software, five IEEE-related references, and a preliminary third-year feasibility estimate.
-- PowerSignal is scoped as an LTE gateway with supported external antennas and an app for signal diagnostics and placement guidance. It improves the gateway’s own mobile-data link; the phone uses its Wi-Fi connection.
-- No build step is required. The Supabase browser client is loaded from a CDN for live voting; catalog content still loads if voting is not configured.
+A responsive, image-first catalog for collecting Filipino Sign Language (FSL) references used in emergency communication. Selecting an entry opens a large image view with its meaning, context, region or variety, source, and collection notes. Contributors can add entries with an image; updates appear live for everyone using the catalog.
 
 ## Publish with GitHub Pages
 
-In the repository, open **Settings -> Pages**. Choose **Deploy from a branch**, select `main` and `/(root)`, then save. GitHub Pages will publish `index.html` at the repository's Pages URL after deployment completes.
+In **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/(root)`, then save. The site is served from `index.html`.
 
-## Source and scope
+## Shared database setup
 
-The catalog uses the ten proposals with titles and descriptions in the provided PDF. Items 11-15 are blank `Idea / Idea Overview` placeholders, so they are not presented as proposals. PowerSignal is an additional idea supplied separately by the user. The original titles, suggestor names, and descriptions are shown in the list and detail banner. Expanded sections and feasibility percentages are preliminary project-planning judgments, not findings from a feasibility study. IEEE references link to IEEE Xplore records; full text may require institutional access. PowerSignal's 64% estimate applies to a limited student demonstrator, not a production-ready commercial device.
+The catalog uses the existing Supabase project configuration in `vote-config.js` (the URL and anon/publishable key are public browser values; never place a service-role key there).
 
-## Shared live voting
+1. In Supabase, enable **Authentication → Sign In / Providers → Anonymous Sign-Ins**.
+2. Open **SQL Editor** and run [supabase/votes.sql](supabase/votes.sql). This creates the `fsl_items` table, image bucket, access policies, and live updates. It leaves the old `votes` table untouched.
+3. Wait for GitHub Pages to deploy, then refresh the catalog.
 
-The page has per-idea vote toggles with shared live totals. Vote IDs cover the ten PDF proposals and the separately added PowerSignal idea. To connect the backend, follow [VOTING_SETUP.md](VOTING_SETUP.md). Until configured, vote buttons remain disabled.
+People using the same deployed URL share entries and uploaded images. Each browser gets an anonymous contributor identity. A contributor can delete their own entries from that browser; anonymous identity is not shared across devices.
+
+## Entry fields
+
+Each record includes the sign or phrase, category, meaning or gloss, context, region or variety, image, source title and URL, collection notes, and verification status. New records start as **unverified**; verify their source and regional context before treating a sign as an authoritative emergency message.
+
+Uploads accept PNG, JPEG, WebP, and GIF images up to 12 MB. Images are stored in the public `fsl-images` bucket so catalog visitors can view them. Do not upload images without permission to collect and share them.
+
+## Technology
+
+Plain HTML, CSS, and JavaScript with Supabase JS loaded from a CDN. No build step is required.
