@@ -1,9 +1,7 @@
 # Emergency FSL shared catalog setup
 
-This setup applies only to the Supabase project **Technoblade Idea Catalog Voting** (`wbvtonznefmvliyuvomb`), which is configured in `vote-config.js). Do not run it in Cardinal Queue or another Supabase project.
+The shared catalog uses the Supabase project **Emergency FSL Catalog** (`wbvtonznefmvliyuvomb`), previously named Technoblade Idea Catalog Voting. The Cardinal Queue project was not touched.
 
-1. Enable **Authentication → Sign In / Providers → Anonymous Sign-Ins**.
-2. In this same project, open **SQL Editor** and run [supabase/votes.sql](supabase/votes.sql). It deletes the legacy `votes` table/data and creates the FSL catalog table, public image bucket, access rules, and realtime publication.
-3. Refresh the GitHub Pages site after SQL completes.
+The setup in [supabase/fsl_catalog.sql](supabase/fsl_catalog.sql) has been applied. It deletes the legacy `votes` table/data and creates the FSL catalog table, public image bucket, access rules, and realtime publication. Anonymous sign-ins were already enabled.
 
 Entries and uploaded images are shared through this project. Each browser has its own anonymous identity; entries can be removed by the browser that added them. The public anon/publishable key in `vote-config.js` is intended for browser use. Never put a `service_role` key or database password in the site.
