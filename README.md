@@ -8,10 +8,10 @@ In **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/
 
 ## Shared database setup
 
-The catalog uses the existing Supabase project configuration in `vote-config.js` (the URL and anon/publishable key are public browser values; never place a service-role key there).
+The catalog uses the Supabase project configuration already included in `vote-config.js`. The project is **Technoblade Idea Catalog Voting** (`wbvtonznefmvliyuvomb`). This setup is scoped to that project; do not run it in Cardinal Queue or another Supabase project.
 
-1. In Supabase, enable **Authentication → Sign In / Providers → Anonymous Sign-Ins**.
-2. Open **SQL Editor** and run [supabase/votes.sql](supabase/votes.sql). This creates the `fsl_items` table, image bucket, access policies, and live updates. It leaves the old `votes` table untouched.
+1. In Supabase **Authentication → Sign In / Providers**, enable **Anonymous Sign-Ins**.
+2. Open **SQL Editor** in the Technoblade project and run [supabase/votes.sql](supabase/votes.sql). It removes the old `votes` table and its vote data, then creates the `fsl_items` table, image bucket, access policies, and live updates.
 3. Wait for GitHub Pages to deploy, then refresh the catalog.
 
 People using the same deployed URL share entries and uploaded images. Each browser gets an anonymous contributor identity. A contributor can delete their own entries from that browser; anonymous identity is not shared across devices.
