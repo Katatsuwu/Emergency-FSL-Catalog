@@ -119,8 +119,16 @@ async function init(){
  try{
   client=window.supabase.createClient(config.url,config.anonKey);
   let result=await client.auth.getSession();if(result.error)throw result.error;
-  if(!result.data.session){result=await client.auth.signInAnonymously();if(result.error)throw result.error}
-  sessionUser=result.data.session?.user||null;if(!sessionUser)throw new Error('No authenticated session');
+  let activeSession=result.data.session;
+  if(activeSession){
+   const verified=await client.auth.getUser();
+   if(verified.error||!verified.data.user){
+    await client.auth.signOut({scope:'local'});
+    activeSession=null;
+   }
+  }
+  if(!activeSession){result=await client.auth.signInAnonymously();if(result.error)throw result.error;activeSession=result.data.session}
+  sessionUser=activeSession?.user||null;if(!sessionUser)throw new Error('No authenticated session');
   await loadItems();setStatus('ready','Shared catalog connected · entries sync across open pages.');
   channel=client.channel('emergency-fsl-live').on('postgres_changes',{event:'*',schema:'public',table:TABLE},()=>loadItems().catch(error=>console.error('Live refresh failed:',error))).subscribe(state=>{if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')setStatus('error','Live connection paused · refresh the page to reconnect.')});
  }catch(error){console.error('Catalog connection failed:',error);client=null;sessionUser=null;setStatus('error','Could not connect. Run the setup in supabase/fsl_catalog.sql, then refresh.');render()}
