@@ -123,7 +123,7 @@ async function init(){
   sessionUser=result.data.session?.user||null;if(!sessionUser)throw new Error('No authenticated session');
   await loadItems();setStatus('ready','Shared catalog connected · entries sync across open pages.');
   channel=client.channel('emergency-fsl-live').on('postgres_changes',{event:'*',schema:'public',table:TABLE},()=>loadItems().catch(error=>console.error('Live refresh failed:',error))).subscribe(state=>{if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')setStatus('error','Live connection paused · refresh the page to reconnect.')});
- }catch(error){console.error('Catalog connection failed:',error);client=null;sessionUser=null;setStatus('error','Could not connect. Run the setup in supabase/votes.sql, then refresh.');render()}
+ }catch(error){console.error('Catalog connection failed:',error);client=null;sessionUser=null;setStatus('error','Could not connect. Run the setup in supabase/fsl_catalog.sql, then refresh.');render()}
 }
 search.addEventListener('input',render);filter.addEventListener('change',render);addForm.addEventListener('submit',addItem);render();init();
 })();
