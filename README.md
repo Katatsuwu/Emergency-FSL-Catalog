@@ -6,13 +6,13 @@ A responsive, image-first catalog for collecting Filipino Sign Language (FSL) re
 
 In **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/(root)`, then save. The site is served from `index.html`.
 
-## Shared database setup
+## Shared database
 
-The catalog uses the Supabase project configuration already included in `vote-config.js`. The project is **Technoblade Idea Catalog Voting** (`wbvtonznefmvliyuvomb`). This setup is scoped to that project; do not run it in Cardinal Queue or another Supabase project.
+The shared catalog is set up in the Supabase project **Emergency FSL Catalog** (`wbvtonznefmvliyuvomb`). This is the former Technoblade voting project; the Cardinal Queue Supabase project was not changed.
 
-1. In Supabase **Authentication → Sign In / Providers**, enable **Anonymous Sign-Ins**.
-2. Open **SQL Editor** in the Technoblade project and run [supabase/votes.sql](supabase/votes.sql). It removes the old `votes` table and its vote data, then creates the `fsl_items` table, image bucket, access policies, and live updates.
-3. Wait for GitHub Pages to deploy, then refresh the catalog.
+The public Supabase URL and anon/publishable key remain in `vote-config.js`. They are browser-safe values; never put a `service_role` key or database password in the site.
+
+The migration [supabase/fsl_catalog.sql](supabase/fsl_catalog.sql) was applied to the Emergency FSL Catalog project. It removed the old `votes` table and vote data, then created the `fsl_items` table, `fsl-images` bucket, access policies, and live updates. Anonymous sign-in is enabled.
 
 People using the same deployed URL share entries and uploaded images. Each browser gets an anonymous contributor identity. A contributor can delete their own entries from that browser; anonymous identity is not shared across devices.
 
