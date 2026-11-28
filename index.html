@@ -47,7 +47,7 @@ footer{display:flex;justify-content:space-between;gap:14px;border-top:1px solid 
 </div><div class="form-actions"><button class="small-button" type="button" data-close="addBackdrop">Cancel</button><button class="primary" id="saveEntry" type="submit">Save entry</button></div></form></section></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="vote-config.js?v=fsl-catalog-1"></script>
+<script src="supabase-config.js?v=fsl-catalog-1"></script>
 <script>
 (function(){
 'use strict';
@@ -113,8 +113,8 @@ async function deleteEntry(item){
  }catch(error){console.error('Could not delete catalog item:',error);showToast('Could not delete this entry.')}
 }
 async function init(){
- const config=window.VOTE_CONFIG||window.SUPABASE_CONFIG||{};
- if(!config.url||!config.anonKey){setStatus('error','Supabase URL and public key are not set in vote-config.js.');render();return}
+ const config=window.SUPABASE_CONFIG||window.VOTE_CONFIG||{};
+ if(!config.url||!config.anonKey){setStatus('error','Supabase URL and public key are not set in supabase-config.js.');render();return}
  if(!window.supabase){setStatus('error','Database client did not load. Check the network connection.');render();return}
  try{
   client=window.supabase.createClient(config.url,config.anonKey);
