@@ -1,5 +1,10 @@
 -- Emergency FSL shared image catalog
--- Run once in Supabase Dashboard -> SQL Editor.
+-- Run ONLY in the Technoblade Idea Catalog Voting Supabase project
+-- (project ref: wbvtonznefmvliyuvomb), not Cardinal Queue.
+-- This permanently removes the legacy voting table and all its vote rows.
+
+drop table if exists public.votes;
+
 -- Enable Anonymous Sign-Ins under Authentication -> Sign In / Providers.
 
 create table if not exists public.fsl_items (
@@ -38,7 +43,6 @@ create policy "Visitors can delete their own FSL entries"
   on public.fsl_items for delete to authenticated
   using (auth.uid() = created_by);
 
--- Public read URLs allow catalog images to display without exposing private keys.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('fsl-images', 'fsl-images', true, 12582912, array['image/png','image/jpeg','image/webp','image/gif'])
 on conflict (id) do update set
@@ -62,7 +66,6 @@ create policy "Visitors can delete their own FSL images"
     and auth.uid()::text = (storage.foldername(name))[1]
   );
 
--- Enable live catalog refreshes for all open pages.
 do $$
 begin
   if not exists (
