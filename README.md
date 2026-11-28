@@ -10,7 +10,7 @@ In **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/
 
 The shared catalog is set up in the Supabase project **Emergency FSL Catalog** (`wbvtonznefmvliyuvomb`). This is the former Technoblade voting project; the Cardinal Queue Supabase project was not changed.
 
-The public Supabase URL and anon/publishable key remain in `vote-config.js`. They are browser-safe values; never put a `service_role` key or database password in the site.
+The public Supabase URL and anon/publishable key remain in `supabase-config.js`. They are browser-safe values; never put a `service_role` key or database password in the site.
 
 The migration [supabase/fsl_catalog.sql](supabase/fsl_catalog.sql) was applied to the Emergency FSL Catalog project. It removed the old `votes` table and vote data, then created the `fsl_items` table, `fsl-images` bucket, access policies, and live updates. Anonymous sign-in is enabled.
 
