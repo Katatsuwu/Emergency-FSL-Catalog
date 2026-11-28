@@ -1,50 +1,77 @@
--- Shared catalog voting for Technoblade-Idea-Feasibility-Catalog
--- Run this in Supabase Dashboard -> SQL Editor.
--- Then enable Anonymous Sign-Ins in Authentication -> Sign In / Providers.
+-- Emergency FSL shared image catalog
+-- Run once in Supabase Dashboard -> SQL Editor.
+-- Enable Anonymous Sign-Ins under Authentication -> Sign In / Providers.
 
-create table if not exists public.votes (
-  idea_id integer not null check (idea_id between 1 and 11),
-  user_id uuid not null references auth.users(id) on delete cascade,
-  created_at timestamptz not null default now(),
-  primary key (user_id, idea_id)
+create table if not exists public.fsl_items (
+  id uuid primary key default gen_random_uuid(),
+  phrase text not null check (char_length(phrase) between 1 and 140),
+  category text not null default 'Emergency'
+    check (category in ('Emergency','Medical','Fire','Disaster','Rescue','Safety','Other')),
+  meaning text not null check (char_length(meaning) between 1 and 700),
+  context text,
+  region text,
+  image_url text not null,
+  storage_path text not null,
+  source_label text,
+  source_url text,
+  notes text,
+  review_status text not null default 'unverified'
+    check (review_status in ('unverified','reviewed')),
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now()
 );
 
-alter table public.votes drop constraint if exists votes_idea_id_check;
-alter table public.votes add constraint votes_idea_id_check check (idea_id between 1 and 11);
+alter table public.fsl_items enable row level security;
+grant select, insert, delete on public.fsl_items to authenticated;
 
-alter table public.votes enable row level security;
+drop policy if exists "Signed-in visitors can read FSL entries" on public.fsl_items;
+create policy "Signed-in visitors can read FSL entries"
+  on public.fsl_items for select to authenticated using (true);
 
-grant select, insert, delete on public.votes to authenticated;
+drop policy if exists "Visitors can add FSL entries as themselves" on public.fsl_items;
+create policy "Visitors can add FSL entries as themselves"
+  on public.fsl_items for insert to authenticated
+  with check (auth.uid() = created_by);
 
-drop policy if exists "Anyone signed in can read vote totals" on public.votes;
-create policy "Anyone signed in can read vote totals"
-  on public.votes for select
-  to authenticated
-  using (true);
+drop policy if exists "Visitors can delete their own FSL entries" on public.fsl_items;
+create policy "Visitors can delete their own FSL entries"
+  on public.fsl_items for delete to authenticated
+  using (auth.uid() = created_by);
 
-drop policy if exists "Users can vote as themselves" on public.votes;
-create policy "Users can vote as themselves"
-  on public.votes for insert
-  to authenticated
-  with check (auth.uid() = user_id);
+-- Public read URLs allow catalog images to display without exposing private keys.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('fsl-images', 'fsl-images', true, 12582912, array['image/png','image/jpeg','image/webp','image/gif'])
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
 
-drop policy if exists "Users can remove their own votes" on public.votes;
-create policy "Users can remove their own votes"
-  on public.votes for delete
-  to authenticated
-  using (auth.uid() = user_id);
+drop policy if exists "Visitors can upload their own FSL images" on storage.objects;
+create policy "Visitors can upload their own FSL images"
+  on storage.objects for insert to authenticated
+  with check (
+    bucket_id = 'fsl-images'
+    and auth.uid()::text = (storage.foldername(name))[1]
+  );
 
--- Enable INSERT/DELETE notifications for connected catalog visitors.
+drop policy if exists "Visitors can delete their own FSL images" on storage.objects;
+create policy "Visitors can delete their own FSL images"
+  on storage.objects for delete to authenticated
+  using (
+    bucket_id = 'fsl-images'
+    and auth.uid()::text = (storage.foldername(name))[1]
+  );
+
+-- Enable live catalog refreshes for all open pages.
 do $$
 begin
   if not exists (
-    select 1
-    from pg_publication_tables
+    select 1 from pg_publication_tables
     where pubname = 'supabase_realtime'
       and schemaname = 'public'
-      and tablename = 'votes'
+      and tablename = 'fsl_items'
   ) then
-    alter publication supabase_realtime add table public.votes;
+    alter publication supabase_realtime add table public.fsl_items;
   end if;
 end
 $$;
